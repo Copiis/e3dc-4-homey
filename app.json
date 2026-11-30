@@ -1807,6 +1807,42 @@
             }
           }
         ]
+      },
+      {
+        "id": "pv_forecast_has_changed",
+        "title": {
+          "de": "Die PV-Prognose wurde geändert",
+          "en": "The PV forecast has changed"
+        },
+        "hint": {
+          "de": "Wird ausgelöst, sobald sich die Tagesprognose in kWh geändert hat. Vormittags ist das die PV-Prognose, ab 12 Uhr die nachberechnete Prognose. Steigt der Wert nur, weil der schon erzeugte Strom höher liegt, löst die Karte nicht aus.",
+          "en": "Triggers when the day's forecast in kWh has changed. Before noon that is the PV forecast, from noon the recalculated forecast. The card does not run when the value only rises because production has already passed it."
+        },
+        "tokens": [
+          {
+            "name": "old",
+            "type": "number",
+            "title": {
+              "de": "Alte Prognose (kWh)",
+              "en": "Old forecast (kWh)"
+            }
+          },
+          {
+            "name": "new",
+            "type": "number",
+            "title": {
+              "de": "Neue Prognose (kWh)",
+              "en": "New forecast (kWh)"
+            }
+          }
+        ],
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=pv-forecast"
+          }
+        ]
       }
     ],
     "conditions": [

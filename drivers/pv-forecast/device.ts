@@ -33,6 +33,7 @@ import {SummaryType} from '../../src/model/summary.config';
 import {DailyIrradianceForecast, fetchTodayTiltedIrradianceForecast} from '../../src/services/open-meteo-forecast';
 import {updateCapabilityValue} from '../../src/utils/capability-utils';
 import {formatError} from '../../src/utils/error-utils';
+import {SimpleValueChangedTrigger} from '../../src/cards/trigger/simple-value-changed.trigger';
 import {
   applyBaselineDayScale,
   blendAdjustedForecast,
@@ -80,6 +81,7 @@ class PvForecastDevice extends Homey.Device {
   private cachedWeather: WeatherCache = {};
   private houseForecastTask: Promise<void> | null = null;
   private houseForecastFailedAt = 0;
+  private pvForecastChangedTrigger?: SimpleValueChangedTrigger<number>;
 
   /**
    * Initialisiert die PV-Prognose.
@@ -90,6 +92,7 @@ class PvForecastDevice extends Homey.Device {
     this.cachedWeather = this.getStoreValue(STORE_WEATHER_KEY) ?? {};
     await this.migrateLegacySettingsOnce();
     await this.ensureHouseForecastCapability();
+    this.registerForecastChangedCard();
     this.restoreDisplayFromCache();
     setTimeout(() => this.autoSync(), 4000);
   }
@@ -327,15 +330,29 @@ class PvForecastDevice extends Homey.Device {
     return formatError(reason).includes(this.homey.__('pv-forecast.errors.missing-location'));
   }
 
+  private registerForecastChangedCard(): void {
+    try {
+      const card = this.homey.flow.getDeviceTriggerCard('pv_forecast_has_changed');
+      this.pvForecastChangedTrigger = new SimpleValueChangedTrigger<number>('PV forecast', this, card, this);
+    } catch (e) {
+      this.error('Trigger card setup failed (pv_forecast_has_changed): ' + formatError(e));
+    }
+  }
+
   private publishForecastValues(
     baselineDisplayKwh: number,
     adjustedKwh: number,
     actualKwh: number,
     dayState: PvForecastDayState,
+    prognosisRevised: boolean,
   ): void {
-    updateCapabilityValue('measure_pv_forecast_baseline', baselineDisplayKwh, this);
-    updateCapabilityValue('measure_pv_forecast_adjusted', adjustedKwh, this);
+    const baselineChange = updateCapabilityValue('measure_pv_forecast_baseline', baselineDisplayKwh, this);
+    const adjustedChange = updateCapabilityValue('measure_pv_forecast_adjusted', adjustedKwh, this);
     updateCapabilityValue('measure_pv_actual_today', actualKwh, this);
+    const prognosisChange = prognosisRevised ? (adjustedChange ?? baselineChange) : baselineChange;
+    if (prognosisChange) {
+      this.pvForecastChangedTrigger?.runIfChanged(prognosisChange);
+    }
     this.saveDayState({
       ...dayState,
       baselineDisplayKwh,
@@ -514,6 +531,7 @@ class PvForecastDevice extends Homey.Device {
 
       // === Nachberechnung ab 12:00; davor = skalierte Baseline ===
       let adjustedKwh = baselineDisplayKwh;
+      let prognosisRevised = false;
       const localHour = getLocalHour(timezone, nowMs);
       const shouldStartEstimation = localHour >= 12;
       // Last meaningful PV from irradiance series (GTI>15); residual tapered in last 2 h
@@ -559,6 +577,7 @@ class PvForecastDevice extends Homey.Device {
         const shouldRecompute = hourElapsed || reanticipate !== 'none';
 
         if (shouldRecompute) {
+          prognosisRevised = true;
           const correctionEma = nextCorrectionEma(
             actualKwh,
             forecast.expectedKwhSoFar || 0,
@@ -596,6 +615,7 @@ class PvForecastDevice extends Homey.Device {
           };
         }
       } else {
+        prognosisRevised = true;
         adjustedKwh = baselineDisplayKwh;
         workingDayState = {
           ...workingDayState,
@@ -618,7 +638,7 @@ class PvForecastDevice extends Homey.Device {
         );
       }
 
-      this.publishForecastValues(baselineDisplayKwh, adjustedKwh, actualKwh, workingDayState);
+      this.publishForecastValues(baselineDisplayKwh, adjustedKwh, actualKwh, workingDayState, prognosisRevised);
 
       this.syncErrorCount = 0;
       if (!this.getAvailable()) {

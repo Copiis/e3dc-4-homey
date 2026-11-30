@@ -12,6 +12,10 @@ Optional sensor linked to your HKW. Estimates **daily PV energy (kWh)** using we
 
 Titles match the Homey tile labels (not “original” / “adjusted” wording).
 
+## Flow
+
+WHEN **Die PV-Prognose wurde geändert** (`pv_forecast_has_changed`) on this device. Tokens `old` and `new` are kWh. Before noon the value is the PV forecast. From noon it is the recalculated forecast, and only when that estimate is revised. A rise that only follows energy already produced does not trigger the card.
+
 ## Configuration
 
 Device settings:
