@@ -1,194 +1,286 @@
 <html>
 <head>
   <style>
+    :root {
+      --text: #f4f7f2;
+      --muted: rgba(244, 247, 242, 0.62);
+      --faint: rgba(244, 247, 242, 0.42);
+      --card: rgba(255, 255, 255, 0.06);
+      --line: rgba(255, 255, 255, 0.10);
+      --field: rgba(0, 0, 0, 0.28);
+      --field-line: rgba(255, 255, 255, 0.16);
+      --green: #7AB31B;
+      --sun: #e0a325;
+      --track: rgba(255, 255, 255, 0.08);
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --text: #1b2418;
+        --muted: rgba(27, 36, 24, 0.62);
+        --faint: rgba(27, 36, 24, 0.46);
+        --card: rgba(255, 255, 255, 0.78);
+        --line: rgba(27, 36, 24, 0.10);
+        --field: #fff;
+        --field-line: rgba(27, 36, 24, 0.16);
+        --track: rgba(27, 36, 24, 0.06);
+      }
+    }
     body {
       margin: 0;
-      padding: 6px;
+      padding: 8px 8px 6px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      color: #fff;
+      color: var(--text);
       background: transparent;
       height: 100%;
       display: flex;
       flex-direction: column;
-      font-size: 18px;
+      font-size: 15px;
+      color-scheme: dark;
+    }
+    @media (prefers-color-scheme: light) {
+      body { color-scheme: light; }
     }
 
     .widget-container {
       display: flex;
       flex-direction: column;
       height: 100%;
-      gap: 4px;
+      gap: 8px;
     }
 
     .controls {
       display: flex;
       justify-content: center;
-      gap: 12px;
-      align-items: center;
+      gap: 28px;
+      align-items: flex-start;
+      padding: 2px 0 0;
     }
 
     .control {
       display: flex;
       flex-direction: column;
       align-items: center;
-      width: 80px;
+      width: 92px;
     }
 
     .circle {
       width: 64px;
       height: 64px;
       border-radius: 50%;
-      background: #222;
-      border: 3px solid #444;
+      background: var(--card);
+      border: 1px solid var(--line);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 28px;
-      transition: all 0.2s ease;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
-    }
-
-    .circle.active {
-      background: #1a2a1a;
-      border-color: #5BC244;
-      box-shadow: 0 0 12px rgba(91, 194, 68, 0.5);
+      cursor: pointer;
+      color: var(--muted);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, background 0.15s ease;
     }
 
     .circle .icon {
-      filter: grayscale(0.3);
+      width: 28px;
+      height: 28px;
+      display: block;
     }
 
-    .circle.active .icon {
-      filter: none;
+    .circle:active { transform: scale(0.96); }
+
+    #laden-circle.active {
+      color: #d8f5b4;
+      background: rgba(122, 179, 27, 0.18);
+      border-color: var(--green);
+      box-shadow: 0 0 0 4px rgba(122, 179, 27, 0.16);
     }
 
-    .circle {
-      cursor: pointer;
-    }
-
-    .circle:hover {
-      transform: scale(1.05);
-      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    #sonne-circle.active {
+      color: #ffe7a3;
+      background: rgba(224, 163, 37, 0.18);
+      border-color: var(--sun);
+      box-shadow: 0 0 0 4px rgba(224, 163, 37, 0.16);
     }
 
     .label {
       margin-top: 6px;
-      font-size: 15px;
-      color: #ccc;
+      font-size: 13px;
+      font-weight: 650;
+      color: var(--muted);
       text-align: center;
       line-height: 1.2;
     }
 
     .status {
-      font-size: 13px;
-      color: #888;
-      margin-top: 2px;
+      font-size: 12px;
+      color: var(--faint);
+      margin-top: 1px;
+      min-height: 14px;
     }
 
-    .circle.active + .label {
-      color: #5BC244;
+    #laden-circle.active + .label { color: var(--green); }
+    #sonne-circle.active + .label { color: var(--sun); }
+
+    .section-title {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0 2px 2px;
     }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 8px;
+    }
+
+    .card + .card { margin-top: 6px; }
+
+    .card-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .card-label.strong {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .seg {
+      display: flex;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 10px;
+      background: var(--track);
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      padding: 4px 0;
+    }
+
+    .setting-row span { line-height: 1.2; flex: 1; min-width: 0; }
+    .setting-row .seg { flex: none; }
 
     .info {
-      font-size: 13px;
-      color: #666;
+      font-size: 12px;
+      color: var(--faint);
       text-align: center;
-      margin-top: auto;
     }
+
     .values {
-      font-size: 15px;
-      margin-top: 4px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 2px 10px;
     }
+
     .value-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 0;
-      margin: 0;
-      line-height: 1.15;
-      border-bottom: 1px solid #333;
+      gap: 8px;
+      padding: 5px 0;
+      border-bottom: 1px solid var(--line);
     }
-    .value-row:last-child {
-      border-bottom: none;
-    }
+
+    .value-row:last-child { border-bottom: none; }
+
     .v-label {
-      color: #aaa;
-      font-size: 14px;
+      color: var(--muted);
+      font-size: 13px;
     }
+
     .v-value {
-      color: #fff;
-      font-weight: 500;
-      font-size: 15px;
+      color: var(--text);
+      font-weight: 650;
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+      margin-left: auto;
+    }
+
+    #power { color: var(--green); }
+
+    #current-input {
+      width: 52px;
+      font-size: 14px;
+      font-weight: 650;
+      padding: 3px 4px;
+      border-radius: 8px;
+      border: 1px solid var(--field-line);
+      background: var(--field);
+      color: var(--text);
     }
 
     .toggle-btn {
-      background: #333;
-      color: #fff;
-      border: 1px solid #555;
-      border-radius: 4px;
-      padding: 4px 10px;
-      font-size: 15px;
+      background: transparent;
+      color: var(--muted);
+      border: 0;
+      border-radius: 8px;
+      padding: 7px 8px;
+      font-size: 13px;
+      font-weight: 650;
       cursor: pointer;
       flex: 1;
       text-align: center;
     }
+
     .toggle-btn.active {
-      background: #5BC244;
-      color: #fff;
-      border-color: #5BC244;
+      background: var(--green);
+      color: #102006;
     }
+
     .toggle-btn.small {
-      padding: 3px 6px;
-      font-size: 14px;
+      padding: 5px 7px;
+      font-size: 12px;
+      background: var(--track);
+      border-radius: 8px;
     }
+
+    .toggle-btn.small.active {
+      background: var(--green);
+      color: #102006;
+    }
+
     .set-btn {
-      background: #5BC244;
-      color: #fff;
+      background: var(--green);
+      color: #102006;
       border: none;
-      border-radius: 4px;
+      border-radius: 8px;
       cursor: pointer;
-      font-size: 15px;
-      padding: 4px 8px;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 5px 8px;
     }
 
-    /* Gray out Sonnenmodus discharge buttons when Ladepriorität = Batterie zuerst */
-    .toggle-btn.disabled {
-      opacity: 0.45;
-      background: #444;
-      border-color: #555;
-      color: #888;
-      pointer-events: none;
-      cursor: default;
-    }
-    .toggle-btn.disabled.active {
-      background: #555;
-      border-color: #666;
-      color: #aaa;
-    }
-
-    /* Gray out "Bis Ladezustand" input + button when Sonnenmodus discharge is "Unterbunden" */
+    .toggle-btn.disabled,
+    .toggle-btn.disabled.active,
     #discharge-input.disabled,
     .set-btn.disabled {
-      opacity: 0.45;
-      background: #333;
-      border-color: #555;
-      color: #888;
+      opacity: 0.4;
       pointer-events: none;
       cursor: default;
     }
 
-    .ladeprio-section {
-      margin-top: 1px !important;
-      margin-bottom: 1px !important;
+    #discharge-input {
+      width: 46px;
+      font-size: 14px;
+      font-weight: 650;
+      padding: 4px 4px;
+      border-radius: 8px;
+      border: 1px solid var(--field-line);
+      background: var(--field);
+      color: var(--text);
+      text-align: center;
     }
-    .ladeprio-section > div[style*="background:#222"] {
-      padding: 2px !important;
-      margin-bottom: 1px !important;
-    }
-    .ladeprio-section span,
-    .ladeprio-section div[style*="font-size:"] {
-      line-height: 1.05;
-    }
+
+    .ladeprio-section { margin: 0; }
   </style>
 </head>
 <body>
@@ -198,7 +290,7 @@
       <!-- Laden -->
       <div class="control">
         <div id="laden-circle" class="circle">
-          <span class="icon">⚡</span>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.2 2.2 4.4 13.4h6.1l-.8 8.4 9.9-12.4h-6.2l.8-7.2z"/></svg>
         </div>
         <div class="label" data-i18n="widget.ui.wallbox.charging" data-i18n-fallback="Laden">Laden</div>
         <div id="laden-status" class="status"></div>
@@ -207,7 +299,7 @@
       <!-- Sonnenmodus -->
       <div class="control">
         <div id="sonne-circle" class="circle">
-          <span class="icon">☀</span>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.4" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 3.2v2.2M12 18.6v2.2M3.2 12h2.2M18.6 12h2.2M5.8 5.8l1.6 1.6M16.6 16.6l1.6 1.6M18.2 5.8l-1.6 1.6M7.4 16.6l-1.6 1.6"/></g></svg>
         </div>
         <div class="label" data-i18n="widget.ui.wallbox.sun-mode" data-i18n-fallback="Sonnenmodus">Sonnenmodus</div>
         <div id="sonne-status" class="status"></div>
@@ -215,38 +307,38 @@
     </div>
 
     <!-- Ladepriorisierung matching the E3DC settings UI -->
-    <div class="ladeprio-section" style="margin-top:6px; margin-bottom:4px;">
-      <div style="font-size:16px; font-weight:600; margin-bottom:3px; color:#ccc;" data-i18n="widget.ui.wallbox.priority-title" data-i18n-fallback="Ladepriorisierung">Ladepriorisierung</div>
-      <div style="background:#222; border-radius:6px; padding:4px; margin-bottom:4px;">
-        <div style="font-size:14px; color:#aaa; margin-bottom:2px;" data-i18n="widget.ui.wallbox.priority-sun-only" data-i18n-fallback="Ladepriorität (Nur im Sonnenmodus)">Ladepriorität (Nur im Sonnenmodus)</div>
-        <div style="display:flex; gap:4px;">
-          <button id="prio-battery" class="toggle-btn" style="flex:1; font-size:15px; padding:4px 8px;" data-i18n="widget.ui.wallbox.battery-first" data-i18n-fallback="Batterie zuerst">Batterie zuerst</button>
-          <button id="prio-wallbox" class="toggle-btn" style="flex:1; font-size:15px; padding:4px 8px;" data-i18n="widget.ui.wallbox.wallbox-first" data-i18n-fallback="Wallbox zuerst">Wallbox zuerst</button>
+    <div class="ladeprio-section">
+      <div class="section-title" data-i18n="widget.ui.wallbox.priority-title" data-i18n-fallback="Ladepriorisierung">Ladepriorisierung</div>
+      <div class="card">
+        <div class="card-label" data-i18n="widget.ui.wallbox.priority-sun-only" data-i18n-fallback="Ladepriorität (Nur im Sonnenmodus)">Ladepriorität (Nur im Sonnenmodus)</div>
+        <div class="seg">
+          <button id="prio-battery" class="toggle-btn" data-i18n="widget.ui.wallbox.battery-first" data-i18n-fallback="Batterie zuerst">Batterie zuerst</button>
+          <button id="prio-wallbox" class="toggle-btn" data-i18n="widget.ui.wallbox.wallbox-first" data-i18n-fallback="Wallbox zuerst">Wallbox zuerst</button>
         </div>
       </div>
 
-      <div style="background:#222; border-radius:6px; padding:4px;">
-        <div style="font-size:14px; font-weight:600; color:#ccc; margin-bottom:3px;" data-i18n="widget.ui.wallbox.battery-discharge" data-i18n-fallback="Batterieentladung durch Wallbox">Batterieentladung durch Wallbox</div>
+      <div class="card">
+        <div class="card-label strong" data-i18n="widget.ui.wallbox.battery-discharge" data-i18n-fallback="Batterieentladung durch Wallbox">Batterieentladung durch Wallbox</div>
 
-        <div style="display:flex; align-items:center; justify-content:space-between; font-size:13px;">
+        <div class="setting-row">
           <span data-i18n="widget.ui.wallbox.in-sun-mode" data-i18n-fallback="Im Sonnenmodus">Im Sonnenmodus</span>
-          <div style="display:flex; gap:4px;">
+          <div class="seg">
             <button id="sun-allow" class="toggle-btn small" data-i18n="widget.ui.wallbox.allowed" data-i18n-fallback="Erlaubt">Erlaubt</button>
             <button id="sun-block" class="toggle-btn small" data-i18n="widget.ui.wallbox.blocked" data-i18n-fallback="Unterbunden">Unterbunden</button>
           </div>
         </div>
 
-        <div style="display:flex; align-items:center; justify-content:space-between; font-size:13px; margin-top:1px; margin-bottom:1px;">
+        <div class="setting-row">
           <span data-i18n="widget.ui.wallbox.until-soc" data-i18n-fallback="Bis Ladezustand">Bis Ladezustand</span>
-          <div style="display:flex; align-items:center; gap:3px;">
-            <input id="discharge-input" type="number" min="0" max="100" step="1" style="width:42px; font-size:14px; padding:1px 2px;"> %
+          <div style="display:flex; align-items:center; gap:4px;">
+            <input id="discharge-input" type="number" min="0" max="100" step="1"> %
             <button id="set-discharge" class="set-btn" data-i18n="widget.ui.set" data-i18n-fallback="Setzen">Setzen</button>
           </div>
         </div>
 
-        <div style="display:flex; align-items:center; justify-content:space-between; font-size:13px;">
-          <span style="line-height:1.05; font-size:12px;" data-i18n="widget.ui.wallbox.during-mix" data-i18n-fallback="Während Mischmodus, Haltezeit, Zeitfunktion">Während Mischmodus, Haltezeit, Zeitfunktion</span>
-          <div style="display:flex; gap:4px;">
+        <div class="setting-row">
+          <span data-i18n="widget.ui.wallbox.during-mix" data-i18n-fallback="Während Mischmodus, Haltezeit, Zeitfunktion">Während Mischmodus, Haltezeit, Zeitfunktion</span>
+          <div class="seg">
             <button id="mix-allow" class="toggle-btn small" data-i18n="widget.ui.wallbox.allowed" data-i18n-fallback="Erlaubt">Erlaubt</button>
             <button id="mix-block" class="toggle-btn small" data-i18n="widget.ui.wallbox.blocked" data-i18n-fallback="Unterbunden">Unterbunden</button>
           </div>
@@ -258,7 +350,7 @@
       <div class="value-row">
         <span class="v-label" data-i18n="widget.ui.wallbox.power" data-i18n-fallback="Leistung">Leistung</span>
         <span id="power" class="v-value">-</span>
-        <select id="current-input" style="width:50px; font-size:15px; padding:2px;">
+        <select id="current-input">
           <option value="6">6</option>
           <option value="7">7</option>
           <option value="8">8</option>
