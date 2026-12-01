@@ -613,5 +613,9 @@
   "1.8.89": {
     "en": "Widget values are chosen from lists. Percent fields open as a grid, and the home power station planner shows power in kilowatts. The energy-flow widget is easier to read.",
     "de": "Die Widget-Werte werden über Listen gewählt. Prozentfelder öffnen sich als Raster, und der HKW-Ladeplaner zeigt die Leistung in Kilowatt. Das Energiefluss-Widget ist leichter zu lesen."
+  },
+  "1.8.90": {
+    "en": "The home power station planner shows five power values on each row.",
+    "de": "Der HKW-Ladeplaner zeigt bei der Leistung fünf Werte in jeder Reihe."
   }
 }
