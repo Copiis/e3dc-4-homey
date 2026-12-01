@@ -4,7 +4,7 @@
     "de": "Wallbox Ladeplaner"
   },
   "transparent": false,
-  "height": 480,
+  "height": 540,
   "settings": [
     {
       "id": "plantId",

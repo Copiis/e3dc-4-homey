@@ -74,9 +74,67 @@
     }
     .row { display: flex; gap: 8px; margin-bottom: 6px; min-width: 0; }
     .row > div { flex: 1; min-width: 0; }
-    .dates-row { align-items: flex-start; flex-wrap: nowrap; width: 100%; }
-    .date-col { display: flex; flex-direction: column; flex: 1 1 0; width: 0; min-width: 0; overflow: hidden; }
-    input[type="datetime-local"] { font-size: 13px; overflow: hidden; }
+    .time-block { margin-bottom: 6px; min-width: 0; }
+    .time-picks { display: flex; gap: 4px; min-width: 0; }
+    .time-picks select { flex: 1 1 0; width: auto; min-width: 0; padding: 6px 4px; font-size: 14px; text-align: center; }
+    .time-picks select.pick-day { flex: 1.8 1 0; text-align: left; }
+    .pct-field { position: relative; }
+    button.pct-toggle {
+      width: 100%;
+      margin: 0;
+      padding: 6px 28px 6px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--field-line);
+      background-color: var(--field);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 650;
+      text-align: left;
+      cursor: pointer;
+      background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+      background-position: calc(100% - 14px) calc(50% - 2px), calc(100% - 9px) calc(50% - 2px);
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+    }
+    .pct-pop {
+      position: relative;
+      z-index: 1;
+      margin-top: 4px;
+      padding: 6px;
+      border-radius: 10px;
+      border: 1px solid var(--field-line);
+      background: #243028;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28);
+    }
+    .pct-pop[hidden] { display: none !important; }
+    .pct-grid {
+      display: grid;
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+      gap: 2px;
+      width: 100%;
+    }
+    .pct-grid .pct-cell {
+      width: 100%;
+      min-width: 0;
+      margin: 0;
+      padding: 4px 0;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.15;
+      border-radius: 5px;
+      background: var(--field);
+      color: var(--text);
+      border: 1px solid var(--field-line);
+      cursor: pointer;
+    }
+    .pct-grid .pct-cell.on {
+      background: var(--green);
+      color: #102006;
+      border-color: var(--green);
+    }
+    @media (prefers-color-scheme: light) {
+      .pct-pop { background: #fff; box-shadow: 0 8px 18px rgba(27, 36, 24, 0.16); }
+    }
     .checkbox {
       display: flex;
       align-items: center;
@@ -146,7 +204,7 @@
     .plan-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .plan-header strong { font-size: 13px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .small { font-size: 12px; color: var(--muted); line-height: 1.3; }
-    input:disabled { opacity: 0.45; cursor: not-allowed; }
+    input:disabled, select:disabled { opacity: 0.45; cursor: not-allowed; }
   </style>
 </head>
 <body>
@@ -160,14 +218,20 @@
 <div class="section">
   <div class="label" data-i18n="widget.ui.wb-plan.new-plan" data-i18n-fallback="Neuer Wallbox-Plan">Neuer Wallbox-Plan</div>
   
-  <div class="row dates-row" style="flex-wrap: nowrap;">
-    <div class="date-col">
-      <div class="label" data-i18n="widget.ui.wb-plan.start" data-i18n-fallback="Start">Start</div>
-      <input type="datetime-local" id="start">
+  <div class="time-block">
+    <div class="label" data-i18n="widget.ui.wb-plan.start" data-i18n-fallback="Start">Start</div>
+    <div class="time-picks">
+      <select id="start-day" class="pick-day"></select>
+      <select id="start-hour"></select>
+      <select id="start-minute"></select>
     </div>
-    <div class="date-col">
-      <div class="label" id="end-label" data-i18n="widget.ui.wb-plan.end" data-i18n-fallback="Ende">Ende</div>
-      <input type="datetime-local" id="end">
+  </div>
+  <div class="time-block">
+    <div class="label" id="end-label" data-i18n="widget.ui.wb-plan.end" data-i18n-fallback="Ende">Ende</div>
+    <div class="time-picks">
+      <select id="end-day" class="pick-day"></select>
+      <select id="end-hour"></select>
+      <select id="end-minute"></select>
     </div>
   </div>
   <div class="checkbox">
@@ -185,14 +249,20 @@
   <div class="row">
     <div>
       <div class="label" data-i18n="widget.ui.wb-plan.current-a" data-i18n-fallback="Stromstärke (A)">Stromstärke (A)</div>
-      <input type="number" id="current" value="16" min="6" max="32">
+      <select id="current"></select>
     </div>
   </div>
 
   <div class="row">
     <div>
       <div class="label" data-i18n="widget.ui.wb-plan.discharge-until" data-i18n-fallback="Entlade Hausakku bis %">Entlade Hausakku bis %</div>
-      <input type="number" id="discharge-soc" value="100" min="0" max="100">
+      <div class="pct-field">
+        <button type="button" class="pct-toggle" id="discharge-soc-toggle">100 %</button>
+        <input type="hidden" id="discharge-soc" value="100">
+        <div class="pct-pop" hidden>
+          <div class="pct-grid" id="discharge-soc-grid"></div>
+        </div>
+      </div>
       <div class="small" data-i18n="widget.ui.wb-plan.discharge-hint" data-i18n-fallback="Nur für die Dauer dieses Plans. Der ursprüngliche Wert wird nach Ablauf automatisch wiederhergestellt.">
         Nur für die Dauer dieses Plans. Der ursprüngliche Wert wird nach Ablauf automatisch wiederhergestellt.
       </div>
@@ -232,6 +302,189 @@ function applyStaticI18n() {
     if (fallback == null) fallback = el.textContent;
     el.textContent = tx(key, fallback);
   });
+}
+
+function pad2(n) { return String(n).padStart(2, '0'); }
+
+function fillIntSelect(id, from, to, step, selected) {
+  const el = document.getElementById(id);
+  if (!el || el.options.length) return;
+  for (let n = from; n <= to; n += step) {
+    const o = document.createElement('option');
+    o.value = String(n);
+    o.textContent = String(n);
+    el.appendChild(o);
+  }
+  if (selected != null) el.value = String(selected);
+}
+
+function syncPctHeight() {
+  if (!Homey || typeof Homey.setHeight !== 'function') return;
+  const open = !!document.querySelector('.pct-pop:not([hidden])');
+  try { Homey.setHeight(open ? 940 : 540); } catch (e) {}
+}
+
+function buildPctGrid(gridId, inputId, min, max, selected) {
+  const grid = document.getElementById(gridId);
+  const input = document.getElementById(inputId);
+  if (!grid || !input || grid.dataset.ready) return;
+  grid.dataset.ready = '1';
+  const pop = grid.closest('.pct-pop');
+  const toggle = document.getElementById(inputId + '-toggle');
+
+  function addCell(n) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'pct-cell';
+    b.textContent = String(n);
+    b.dataset.v = String(n);
+    b.onclick = function (ev) {
+      ev.stopPropagation();
+      if (input.disabled) return;
+      input.value = String(n);
+      paint();
+      setOpen(false);
+    };
+    grid.appendChild(b);
+    return b;
+  }
+
+  let n = min;
+  if (n % 10 === 0) {
+    const lead = addCell(n);
+    lead.style.gridColumn = '1';
+    const spacer = document.createElement('span');
+    spacer.style.gridColumn = '2 / -1';
+    grid.appendChild(spacer);
+    n += 1;
+  }
+  for (; n <= max; n++) addCell(n);
+
+  function paint() {
+    const v = String(input.value);
+    grid.querySelectorAll('.pct-cell').forEach(function (b) {
+      b.classList.toggle('on', b.dataset.v === v);
+    });
+    if (toggle) toggle.textContent = v + ' %';
+  }
+  function setOpen(open) {
+    if (!pop) return;
+    if (open && input.disabled) return;
+    document.querySelectorAll('.pct-pop').forEach(function (other) {
+      if (other !== pop) other.hidden = true;
+    });
+    pop.hidden = !open;
+    syncPctHeight();
+  }
+  if (toggle) {
+    toggle.onclick = function (ev) {
+      ev.stopPropagation();
+      setOpen(!!pop && pop.hidden);
+    };
+  }
+  if (pop) pop.addEventListener('click', function (ev) { ev.stopPropagation(); });
+  if (!document.documentElement.dataset.pctDoc) {
+    document.documentElement.dataset.pctDoc = '1';
+    document.addEventListener('click', function () {
+      let changed = false;
+      document.querySelectorAll('.pct-pop').forEach(function (other) {
+        if (!other.hidden) { other.hidden = true; changed = true; }
+      });
+      if (changed) syncPctHeight();
+    });
+  }
+  input.paintPct = paint;
+  input.value = String(selected);
+  paint();
+}
+
+function fillClockSelect(id, count) {
+  const el = document.getElementById(id);
+  if (!el || el.options.length) return;
+  for (let n = 0; n < count; n++) {
+    const o = document.createElement('option');
+    o.value = pad2(n);
+    o.textContent = pad2(n);
+    el.appendChild(o);
+  }
+}
+
+function fillDaySelect(id) {
+  const el = document.getElementById(id);
+  if (!el || el.dataset.filled) return;
+  el.dataset.filled = '1';
+  const blank = document.createElement('option');
+  blank.value = '';
+  blank.textContent = '—';
+  el.appendChild(blank);
+  const start = new Date();
+  start.setHours(0, 0, 0, 0);
+  for (let i = 0; i < 15; i++) {
+    const d = new Date(start);
+    d.setDate(start.getDate() + i);
+    const o = document.createElement('option');
+    o.value = d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+    o.textContent = d.toLocaleDateString(undefined, { weekday: 'short', day: '2-digit', month: '2-digit' });
+    el.appendChild(o);
+  }
+}
+
+function ensureDayOption(select, ymd) {
+  if (!select || !ymd || [...select.options].some(o => o.value === ymd)) return;
+  const parts = ymd.split('-').map(Number);
+  const d = new Date(parts[0], parts[1] - 1, parts[2]);
+  const o = document.createElement('option');
+  o.value = ymd;
+  o.textContent = d.toLocaleDateString(undefined, { weekday: 'short', day: '2-digit', month: '2-digit' });
+  select.appendChild(o);
+}
+
+function timeValue(prefix) {
+  const day = document.getElementById(prefix + '-day');
+  const hour = document.getElementById(prefix + '-hour');
+  const minute = document.getElementById(prefix + '-minute');
+  if (!day || !day.value) return '';
+  return day.value + 'T' + (hour ? hour.value : '00') + ':' + (minute ? minute.value : '00');
+}
+
+function setTimeValue(prefix, iso) {
+  const day = document.getElementById(prefix + '-day');
+  const hour = document.getElementById(prefix + '-hour');
+  const minute = document.getElementById(prefix + '-minute');
+  if (!day) return;
+  if (!iso) {
+    day.value = '';
+    return;
+  }
+  const match = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})/.exec(iso);
+  if (!match) return;
+  ensureDayOption(day, match[1]);
+  day.value = match[1];
+  if (hour) hour.value = match[2];
+  if (minute) minute.value = match[3];
+}
+
+function setTimeDisabled(prefix, disabled) {
+  ['day', 'hour', 'minute'].forEach(function (part) {
+    const el = document.getElementById(prefix + '-' + part);
+    if (el) el.disabled = disabled;
+  });
+}
+
+function localIso(date) {
+  return date.getFullYear() + '-' + pad2(date.getMonth() + 1) + '-' + pad2(date.getDate())
+    + 'T' + pad2(date.getHours()) + ':' + pad2(date.getMinutes());
+}
+
+function initTimeFields() {
+  ['start', 'end'].forEach(function (prefix) {
+    fillDaySelect(prefix + '-day');
+    fillClockSelect(prefix + '-hour', 24);
+    fillClockSelect(prefix + '-minute', 60);
+  });
+  const now = new Date();
+  setTimeValue('start', localIso(now));
+  setTimeValue('end', localIso(new Date(now.getTime() + 30 * 60 * 1000)));
 }
 
 function settingsPlantId(settings) {
@@ -275,7 +528,7 @@ async function resolvePlant(HomeyApi) {
 async function onHomeyReady(h) {
   Homey = h;
   applyStaticI18n();
-  Homey.ready({ height: 480 });
+  Homey.ready({ height: 540 });
 
   const resolved = await resolvePlant(Homey);
   plantId = resolved.plantId;
@@ -299,22 +552,43 @@ async function onHomeyReady(h) {
 function setupWallboxUi() {
   if (setupWallboxUi.done) return;
   setupWallboxUi.done = true;
-  // Disable end input when "Bis voll" ...
+  initTimeFields();
+  fillIntSelect('current', 6, 32, 1, 16);
+  buildPctGrid('discharge-soc-grid', 'discharge-soc', 0, 100, 100);
+
+  // Disable end picks when "Bis voll" is selected
   const untilFullCb = document.getElementById('until-full');
-  const endInputWb = document.getElementById('end');
   const endLabelWb = document.getElementById('end-label');
 
-  function updateWallboxEndDisabled() {
-    const checked = untilFullCb.checked;
-    if (endInputWb) endInputWb.disabled = checked;
-    if (endLabelWb) endLabelWb.style.opacity = checked ? '0.5' : '1';
-    if (checked && endInputWb) {
-      endInputWb.value = '';
+  function autoFillEnd() {
+    if (untilFullCb && untilFullCb.checked) return;
+    const start = timeValue('start');
+    if (!start) return;
+    const s = new Date(start);
+    const end = timeValue('end');
+    if (!end || new Date(end) <= s) {
+      const e = new Date(s);
+      e.setMinutes(e.getMinutes() + 30);
+      setTimeValue('end', localIso(e));
     }
   }
 
+  function updateWallboxEndDisabled() {
+    const checked = !!(untilFullCb && untilFullCb.checked);
+    setTimeDisabled('end', checked);
+    if (endLabelWb) endLabelWb.style.opacity = checked ? '0.5' : '1';
+    if (checked) setTimeValue('end', '');
+  }
+
+  ['day', 'hour', 'minute'].forEach(function (part) {
+    const el = document.getElementById('start-' + part);
+    if (el) el.addEventListener('change', autoFillEnd);
+  });
   if (untilFullCb) {
-    untilFullCb.addEventListener('change', updateWallboxEndDisabled);
+    untilFullCb.addEventListener('change', function () {
+      updateWallboxEndDisabled();
+      if (!untilFullCb.checked) autoFillEnd();
+    });
     updateWallboxEndDisabled();
   }
 
@@ -437,8 +711,8 @@ async function loadPlans() {
 
 async function addPlan() {
   try {
-    const start = document.getElementById('start').value;
-    const end = document.getElementById('end').value;
+    const start = timeValue('start');
+    const end = timeValue('end');
     const until = document.getElementById('until-full').checked;
     const wbSel = document.getElementById('wallbox');
     const wallboxId = wbSel.value;

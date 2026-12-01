@@ -209,7 +209,7 @@
         "end": "End",
         "until-soc": "Until SOC",
         "mode": "Mode",
-        "power-w": "Power (W)",
+        "power-w": "Power",
         "grid-charge": "Grid charge",
         "charge": "Charge",
         "discharge": "Discharge",

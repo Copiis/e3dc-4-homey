@@ -2,6 +2,11 @@
 <head>
   <style>
     /* Live energy flow styles */
+    :root { --ink: #f4f7f2; }
+    @media (prefers-color-scheme: light) {
+      :root { --ink: #1b2418; }
+    }
+
     #info-message {
       display: flex;
       align-items: center;
@@ -9,8 +14,9 @@
       height: 100%;
       padding: var(--homey-su-4);
       text-align: center;
-      color: #f0f0f0;
+      color: var(--ink);
       font-size: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
     #flow-container {
@@ -18,7 +24,7 @@
       flex-direction: column;
       align-items: center;
       padding: var(--homey-su-2) var(--homey-su-3);
-      color: #f0f0f0;
+      color: var(--ink);
     }
 
     #flow-svg {
@@ -44,34 +50,46 @@
     }
 
     .node-label {
-      fill: #e0e0e0;
+      fill: var(--ink);
       font-size: 13px;
     }
 
-    .node-value {
+    #flow-svg text {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .node-value,
+    .node-soc {
       fill: #ffffff;
+      paint-order: stroke fill;
+      stroke: rgba(0, 0, 0, 0.45);
+      stroke-width: 2.4px;
+      stroke-linejoin: round;
+    }
+
+    .node-value {
       font-size: 15px;
-      font-weight: 600;
+      font-weight: 700;
     }
 
     /* Secondary values (kWh, SOC) — same weight as W/kW for readability */
     .node-soc {
-      fill: #f2f2f2;
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 650;
     }
 
     .flow-line {
-      stroke-width: 2;
+      stroke-width: 2.4;
+      stroke-linecap: round;
       fill: none;
-      opacity: 0.15;
-      stroke: rgba(255, 255, 255, 0.35);
+      opacity: 0.18;
+      stroke: rgba(255, 255, 255, 0.28);
       transition: opacity 0.3s ease, stroke-width 0.3s ease;
     }
 
     .flow-line.active {
-      opacity: 0.9;
-      stroke-width: 2.5;
+      opacity: 1;
+      stroke-width: 3;
     }
 
     .flow-dot {
@@ -110,18 +128,18 @@
     <g id="node-pv" transform="translate(124, 2)">
       <g transform="translate(36, 40) scale(1.5)">
         <!-- Strahlen (8 Stück) -->
-        <g stroke="#C48A0F" stroke-width="3.2" stroke-linecap="round">
-          <line x1="0" y1="-28" x2="0" y2="-21"/>
-          <line transform="rotate(45)" x1="0" y1="-28" x2="0" y2="-21"/>
-          <line transform="rotate(90)" x1="0" y1="-28" x2="0" y2="-21"/>
-          <line transform="rotate(135)" x1="0" y1="-28" x2="0" y2="-21"/>
-          <line transform="rotate(180)" x1="0" y1="-28" x2="0" y2="-21"/>
-          <line transform="rotate(225)" x1="0" y1="-28" x2="0" y2="-21"/>
-          <line transform="rotate(270)" x1="0" y1="-28" x2="0" y2="-21"/>
-          <line transform="rotate(315)" x1="0" y1="-28" x2="0" y2="-21"/>
+        <g stroke="#E0A325" stroke-width="2.3" stroke-linecap="round">
+          <line x1="0" y1="-28" x2="0" y2="-22"/>
+          <line transform="rotate(45)" x1="0" y1="-28" x2="0" y2="-22"/>
+          <line transform="rotate(90)" x1="0" y1="-28" x2="0" y2="-22"/>
+          <line transform="rotate(135)" x1="0" y1="-28" x2="0" y2="-22"/>
+          <line transform="rotate(180)" x1="0" y1="-28" x2="0" y2="-22"/>
+          <line transform="rotate(225)" x1="0" y1="-28" x2="0" y2="-22"/>
+          <line transform="rotate(270)" x1="0" y1="-28" x2="0" y2="-22"/>
+          <line transform="rotate(315)" x1="0" y1="-28" x2="0" y2="-22"/>
         </g>
-        <!-- Sonnenscheibe -->
-        <circle r="20" fill="#C48A0F" stroke="#222" stroke-width="2"/>
+        <circle r="20" fill="#E0A325"/>
+        <circle r="16" fill="#A86E12"/>
       </g>
       <text id="pv-value" x="36" y="37" class="node-value" text-anchor="middle">0 W</text>
       <text id="pv-today" x="36" y="54" class="node-soc" text-anchor="middle">—</text>
@@ -131,12 +149,9 @@
     <g id="node-house" transform="translate(108, 130)">
       <!-- House icon (einfach ohne Schornstein/Antenne/Fenster) -->
       <g transform="translate(12, 5)">
-        <!-- roof -->
-        <polygon points="0,0 40,-25 80,0" fill="#7AB31B" stroke="#222" stroke-width="2"/>
-        <!-- body -->
-        <rect x="8" y="2" width="64" height="45" fill="#7AB31B" stroke="#222" stroke-width="2"/>
-        <!-- door -->
-        <rect x="32" y="25" width="16" height="22" fill="#222"/>
+        <path d="M4 2 L40 -22 L76 2 V44 Q76 48 72 48 H8 Q4 48 4 44 Z" fill="#7AB31B"/>
+        <path d="M16 2 L40 -16 L64 2" fill="none" stroke="#1c2a12" stroke-width="1.6" stroke-linejoin="round" opacity="0.28"/>
+        <path d="M34 28 H46 V48 H34 Z" fill="#1c2a12" opacity="0.45"/>
       </g>
       <!-- Verbrauch sauber unter dem Haus -->
       <text id="house-value" x="57" y="24" class="node-value" text-anchor="middle">0 W</text>
@@ -146,7 +161,7 @@
     <g id="node-grid" transform="translate(5.25, 103)">
       <!-- Pfad 24×55 → 52.5×74.9; y-Offset 5.6 wie Batterie-Pol -->
       <g transform="translate(4.75, 5.6) scale(2.1875, 1.3618) translate(-5, 0)">
-        <path d="M 23 0 L 8 26 L 16 26 L 5 55 L 29 21 L 17 21 Z" fill="#C48A0F" stroke="#C48A0F" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+        <path d="M 23 0 L 8 26 L 16 26 L 5 55 L 29 21 L 17 21 Z" fill="#5b8def" stroke="#3d6ec4" stroke-width="2.2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
       </g>
       <!-- W + Netzbezug + Netzeinspeisung (wie Batterie-Zeilen) -->
       <text id="grid-value" x="31" y="52" class="node-value" text-anchor="middle">0 W</text>
@@ -158,18 +173,9 @@
     <g id="node-battery" transform="translate(252.5, 103)">
       <!-- Battery icon vertical (30% kleiner) -->
       <g transform="translate(5, 0) scale(0.7)">
-        <!-- body tall (um 14px von oben + 25px von unten gekürzt) -->
-        <rect x="0" y="20" width="75" height="95" rx="9" fill="none" stroke="#333" stroke-width="4.5"/>
-        <!-- top cap -->
-        <rect x="22.5" y="8" width="30" height="15" rx="3" fill="#7AB31B" stroke="#333" stroke-width="3"/>
-        <!-- + and - on top -->
-        <text x="12" y="38" font-size="15" fill="#333" font-weight="bold">+</text>
-        <text x="52" y="38" font-size="15" fill="#333" font-weight="bold">−</text>
-        <!-- fill level -->
-        <rect x="6" y="29" width="63" height="77" rx="6" fill="#7AB31B" opacity="0.35"/>
-        <!-- divider lines -->
-        <line x1="25.5" y1="29" x2="25.5" y2="106" stroke="#333" stroke-width="1.5" opacity="0.4"/>
-        <line x1="49.5" y1="29" x2="49.5" y2="106" stroke="#333" stroke-width="1.5" opacity="0.4"/>
+        <rect x="0" y="20" width="75" height="95" rx="14" fill="#163012" stroke="#7AB31B" stroke-width="4"/>
+        <rect x="24" y="8" width="27" height="14" rx="4" fill="#7AB31B"/>
+        <rect x="8" y="32" width="59" height="72" rx="8" fill="#7AB31B" opacity="0.55"/>
       </g>
       <!-- Werte mittig im Symbol -->
       <text id="battery-value" x="31" y="36" class="node-value" text-anchor="middle">0 W</text>
@@ -181,9 +187,8 @@
     <g id="node-wallbox" transform="translate(106, 215)">
       <g transform="translate(8, 4)">
         <!-- Außenspiegel -->
-        <ellipse cx="6" cy="28" rx="6" ry="5" fill="#8B6CC1" stroke="#222" stroke-width="1.5"/>
-        <ellipse cx="86" cy="28" rx="6" ry="5" fill="#8B6CC1" stroke="#222" stroke-width="1.5"/>
-        <!-- Karosserie (Front) -->
+        <ellipse cx="6" cy="28" rx="6" ry="5" fill="#6d52a8"/>
+        <ellipse cx="86" cy="28" rx="6" ry="5" fill="#6d52a8"/>
         <path d="M14 22
                  C18 10, 30 4, 46 4
                  C62 4, 74 10, 78 22
@@ -192,26 +197,20 @@
                  L24 54
                  C16 54, 10 50, 10 42
                  Z"
-              fill="#8B6CC1" stroke="#222" stroke-width="2"/>
-        <!-- Windschutzscheibe -->
+              fill="#8B6CC1"/>
         <path d="M24 20
                  C28 12, 36 9, 46 9
                  C56 9, 64 12, 68 20
-                 L66 30
-                 C62 28, 54 27, 46 27
-                 C38 27, 30 28, 26 30
+                 L66 28
+                 C58 25, 50 24, 46 24
+                 C38 24, 30 25, 26 28
                  Z"
-              fill="#222" opacity="0.28"/>
-        <!-- Kühlergrill / Stoßstange -->
-        <rect x="22" y="40" width="48" height="6" rx="2" fill="#222" opacity="0.25"/>
-        <!-- Scheinwerfer -->
-        <ellipse cx="22" cy="36" rx="7" ry="4.5" fill="#E6A817" stroke="#222" stroke-width="1.2"/>
-        <ellipse cx="70" cy="36" rx="7" ry="4.5" fill="#E6A817" stroke="#222" stroke-width="1.2"/>
-        <!-- Kennzeichen-Andeutung -->
-        <rect x="36" y="44" width="20" height="5" rx="1" fill="#222" opacity="0.35"/>
-        <!-- Räder (Vorderansicht: untere Rundungen) -->
-        <ellipse cx="24" cy="54" rx="9" ry="5" fill="#222"/>
-        <ellipse cx="68" cy="54" rx="9" ry="5" fill="#222"/>
+              fill="#241833" opacity="0.38"/>
+        <ellipse cx="22" cy="36" rx="7" ry="4" fill="#E0A325"/>
+        <ellipse cx="70" cy="36" rx="7" ry="4" fill="#E0A325"/>
+        <rect x="34" y="42" width="24" height="5" rx="1.5" fill="#241833" opacity="0.4"/>
+        <ellipse cx="24" cy="54" rx="9" ry="5" fill="#241833"/>
+        <ellipse cx="68" cy="54" rx="9" ry="5" fill="#241833"/>
       </g>
       <!-- Leistung + Fahrzeug-SOC mittig auf dem Auto -->
       <text id="wallbox-value" x="54" y="28" class="node-value" text-anchor="middle">0 W</text>
@@ -363,19 +362,21 @@
     // Keep label simple as "Netz" — direction is now clear from the flow arrows
     setWidgetText('grid-label', 'Netz');
 
+    const flowMin = Number(settings && settings.flowThreshold);
+    const threshold = Number.isFinite(flowMin) ? flowMin : 30;
     const pvToHouseW = Math.max(0, Math.min(d.pvPower, d.consumption));
-    const pvToHouse = pvToHouseW > (settings.flowThreshold || 30);
+    const pvToHouse = pvToHouseW > threshold;
 
     const houseToGridW = Math.max(0, d.gridPower);     // export (positive gridPower)
     const gridToHouseW = Math.max(0, -d.gridPower);    // import (negative gridPower)
     const houseToBatteryW = Math.max(0, d.batteryPower);
     const houseToWallboxW = Math.max(0, d.wallboxPower);
-    const houseToGrid = houseToGridW > (settings.flowThreshold || 30);
-    const houseToBattery = houseToBatteryW > (settings.flowThreshold || 30);
-    const houseToWallbox = houseToWallboxW > (settings.flowThreshold || 30);
+    const houseToGrid = houseToGridW > threshold;
+    const houseToBattery = houseToBatteryW > threshold;
+    const houseToWallbox = houseToWallboxW > threshold;
 
-    const gridToHouse = gridToHouseW > (settings.flowThreshold || 30);
-    const batteryToHouse = Math.max(0, -d.batteryPower) > (settings.flowThreshold || 30);
+    const gridToHouse = gridToHouseW > threshold;
+    const batteryToHouse = Math.max(0, -d.batteryPower) > threshold;
 
     const hasWallbox = !!d.hasWallbox;
     const hasBattery = !!d.hasBattery;
