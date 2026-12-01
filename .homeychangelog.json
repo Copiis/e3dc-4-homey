@@ -605,5 +605,9 @@
   "1.8.87": {
     "en": "New flow card “The PV forecast has changed” on the PV forecast device. It runs when the day forecast in kWh changes. Before noon that is the PV forecast, and from noon the recalculated forecast. The card stays quiet when the number only rises because production has already passed it. The tags are the old and the new forecast in kWh.",
     "de": "Neue Flow-Karte „Die PV-Prognose wurde geändert“ am Gerät PV-Prognose. Sie läuft, wenn sich die Tagesprognose in kWh ändert. Vormittags ist das die PV-Prognose, ab 12 Uhr die nachberechnete Prognose. Steigt der Wert nur, weil der schon erzeugte Strom höher liegt, bleibt die Karte still. Die Tags sind die alte und die neue Prognose in kWh."
+  },
+  "1.8.88": {
+    "en": "The wallbox, wallbox charge planner and home power station charge planner widgets have a clearer layout.",
+    "de": "Die Widgets Wallbox, Wallbox-Ladeplaner und HKW-Ladeplaner sind übersichtlicher gestaltet."
   }
 }
