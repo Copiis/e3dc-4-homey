@@ -137,9 +137,13 @@
       max-height: none;
       overflow: visible;
     }
+    .power-grid {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 4px;
+    }
     .power-grid .pct-cell {
-      font-size: 10px;
-      padding: 5px 0;
+      font-size: 13px;
+      padding: 7px 0;
       white-space: nowrap;
     }
     @media (prefers-color-scheme: light) {
@@ -341,7 +345,7 @@ function syncPctHeight() {
   const powerPop = document.getElementById('power-pop');
   const powerOpen = !!(powerPop && !powerPop.hidden);
   const anyOpen = !!document.querySelector('.pct-pop:not([hidden])');
-  const h = powerOpen ? 1040 : (anyOpen ? 720 : 480);
+  const h = powerOpen ? 2040 : (anyOpen ? 720 : 480);
   try { Homey.setHeight(h); } catch (e) {}
 }
 
