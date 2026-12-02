@@ -1,6 +1,7 @@
 import {HomePowerStation} from '../../model/home-power-station';
 import {RunListener} from '../run-listener';
 import {formatError} from '../../utils/error-utils';
+import {FLOW_GRID_CHARGE_OWNER} from '../../utils/reserve-top-up';
 
 export const POWER_MODE_AUTO = 0
 export const POWER_MODE_IDLE = 1
@@ -154,20 +155,14 @@ export class SetPowerModeGridChargeActionCard implements RunListener {
             const powerW: number = args.power ?? 0;
             const durationMinutes: number = args.duration ?? 0;
             hps.log('SetPowerModeGridChargeActionCard: triggered -> ' + powerW + 'W for ' + durationMinutes + ' min')
-            hps.setPowerModeState({
-                mode: POWER_MODE_GRID_CHARGE,
-                powerW,
-                expiresAt: Date.now() + durationMinutes * 60 * 1000
-            })
-            hps.getApi()
-                .setPowerMode(POWER_MODE_GRID_CHARGE, powerW, true, hps)
-                .then((result: unknown) => {
-                    if (result === false) {
-                        const msg = `Power Mode GRID_CHARGE (${powerW}W) abgelehnt durch E3DC (AI360-Modus oder Entladesperre aktiv?)`;
-                        hps.recordAnalysisEvent('warn', msg);
-                        hps.postTimelineNotification(msg);
-                    }
-                    resolve(undefined);
+            hps.beginReserveTopUp(100, FLOW_GRID_CHARGE_OWNER)
+                .then(() => {
+                    hps.setPowerModeState({
+                        mode: POWER_MODE_GRID_CHARGE,
+                        powerW,
+                        expiresAt: Date.now() + durationMinutes * 60 * 1000
+                    })
+                    resolve(undefined)
                 })
                 .catch(reason => {
                     hps.error('SetPowerModeGridChargeActionCard failed: ' + formatError(reason))

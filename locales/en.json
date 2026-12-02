@@ -84,6 +84,9 @@
     "manual-charge-capacity-unknown": "The usable battery capacity is unknown. Percent cannot be converted to Wh.",
     "manual-charge-rejected-by-hps": "Manual storage tank charging was rejected by the home power station without explanation. A charge may have already been carried out today",
     "manual-charge-already-running": "A manual charging process is already active",
+    "reserve-topup-island": "During a grid outage the emergency reserve stays unchanged.",
+    "reserve-topup-unknown": "The current emergency reserve is unknown. The house battery is not being charged.",
+    "reserve-topup-soc-unknown": "The house battery charge level is unknown.",
     "invalid-wallbox-device": "Invalid wallbox device",
     "invalid-hps-device": "Invalid home power station device",
     "vehicle-soc-range": "SOC must be between 1 and 100 %",
@@ -116,7 +119,10 @@
     "plan-battery-before-car-set": "Charge plan set “car before battery” to __STATE__",
     "plan-battery-before-car-restored": "Charge plan ended – “car before battery” restored to __STATE__",
     "plan-mix-set": "Charge plan set mixed-mode discharge to __STATE__",
-    "plan-mix-restored": "Charge plan ended – mixed-mode discharge restored"
+    "plan-mix-restored": "Charge plan ended – mixed-mode discharge restored",
+    "reserve-topup-started": "House battery is charging to __TARGET__%. The emergency reserve then returns to __RESTORE__ Wh.",
+    "reserve-topup-done": "House battery reached __TARGET__%. Emergency reserve is back at __RESTORE__ Wh.",
+    "reserve-topup-stopped": "Charging cancelled. Emergency reserve is back at __RESTORE__ Wh."
   },
   "result-code": {
     "SUCCESS": "Successful",

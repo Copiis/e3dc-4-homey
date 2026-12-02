@@ -12,6 +12,7 @@ import {
   pruneExpiredSchedules,
   mapEmsModeToNumber,
   POWER_MODE_AUTO,
+  POWER_MODE_GRID_CHARGE,
   isInWindow
 } from '../utils/ems-schedule-utils';
 
@@ -126,6 +127,10 @@ export class EmsScheduleManager {
       const needsRevert = this.store.handleDeletedActiveSchedule(activeState.scheduleId);
       if (needsRevert) {
         this.logger.log(`[Ladeplan] Manually deleted running schedule ${activeState.scheduleId} during check — reverting to AUTO`);
+        if (activeState.mode === POWER_MODE_GRID_CHARGE && this.device.stopReserveTopUp) {
+          this.device.stopReserveTopUp(activeState.scheduleId)
+            .catch((e: unknown) => this.logger.error('Failed to restore reserve (deleted plan): ' + formatError(e)));
+        }
         this.executor.clearExpireTimer(activeState.scheduleId);
         this.executor.setPowerModeState(null);
         this.apiFactory().setPowerMode(POWER_MODE_AUTO_CONST, 0, true, this.device)

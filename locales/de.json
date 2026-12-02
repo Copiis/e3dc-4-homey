@@ -84,6 +84,9 @@
     "manual-charge-capacity-unknown": "Die nutzbare Batteriekapazität ist nicht bekannt. Prozent kann nicht in Wh umgerechnet werden.",
     "manual-charge-rejected-by-hps": "Manuelle Speicherladung wurde vom Hauskraftwerk ohne Begründung abgelehnt. Evtl. wurde heute bereits eine Ladung durchgeführt",
     "manual-charge-already-running": "Es ist bereits ein manueller Ladevorgang aktiv",
+    "reserve-topup-island": "Während eines Netzausfalls bleibt die Notstromreserve unverändert.",
+    "reserve-topup-unknown": "Die aktuelle Notstromreserve ist nicht bekannt. Der Hausakku wird nicht geladen.",
+    "reserve-topup-soc-unknown": "Der Ladestand des Hausakkus ist nicht bekannt.",
     "invalid-wallbox-device": "Ungültiges Wallbox-Gerät",
     "invalid-hps-device": "Ungültiges Hauskraftwerk-Gerät",
     "vehicle-soc-range": "Der Fahrzeug-SOC muss zwischen 1 und 100 % liegen",
@@ -116,7 +119,10 @@
     "plan-battery-before-car-set": "Ladeplan hat „Auto vor Batterie“ auf __STATE__ gesetzt",
     "plan-battery-before-car-restored": "Ladeplan beendet – „Auto vor Batterie“ auf __STATE__ zurückgesetzt",
     "plan-mix-set": "Ladeplan hat Mix-Modus-Entladung auf __STATE__ gesetzt",
-    "plan-mix-restored": "Ladeplan beendet – Mix-Modus-Entladung zurückgesetzt"
+    "plan-mix-restored": "Ladeplan beendet – Mix-Modus-Entladung zurückgesetzt",
+    "reserve-topup-started": "Hausakku wird bis __TARGET__% geladen. Danach steht die Notstromreserve wieder auf __RESTORE__ Wh.",
+    "reserve-topup-done": "Hausakku hat __TARGET__% erreicht. Notstromreserve steht wieder auf __RESTORE__ Wh.",
+    "reserve-topup-stopped": "Laden abgebrochen. Notstromreserve steht wieder auf __RESTORE__ Wh."
   },
   "result-code": {
     "SUCCESS": "Erfolgreich",

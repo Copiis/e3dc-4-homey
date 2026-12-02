@@ -66,16 +66,15 @@ describe('PowerModeManager', () => {
 
     assert.ok(manager.getPowerModeState());
     assert.ok(scheduledDelays.length >= 1, 'should have scheduled a refresh');
-    assert.strictEqual(scheduledDelays[0], 10 * 1000, 'EMS power mode keep-alive must use 10s interval (critical for stable grid charge)');
+    assert.strictEqual(scheduledDelays[0], 10 * 1000, 'the timer still watches the duration');
 
     // Manually trigger one refresh cycle (simulates timer firing)
     if (lastCallback) {
       (lastCallback as () => void)();
     }
 
-    assert.ok(setPowerCalls.length >= 1, 'refresh should have called setPowerMode');
-    assert.strictEqual(setPowerCalls[0].mode, 4);
-    assert.strictEqual(setPowerCalls[0].powerW, 2500);
+    assert.strictEqual(setPowerCalls.length, 0, 'grid charge must not resend the EMS mode');
+    assert.ok(scheduledDelays.length >= 2, 'the timer keeps watching until the duration ends');
   });
 
   it('continues scheduling refreshes after a successful keep-alive send', async () => {
@@ -115,7 +114,7 @@ describe('PowerModeManager', () => {
     // Should have scheduled the next one
     assert.ok(scheduledDelays.length >= 2, 'refresh should re-schedule itself');
     assert.strictEqual(scheduledDelays[1], 10 * 1000);
-    assert.ok(sendCount >= 1);
+    assert.strictEqual(sendCount, 0, 'grid charge uses the emergency reserve and must not resend the EMS mode');
   });
 
   it('keeps an untilSoc plan while SOC is below target and expiresAt is still in the future', () => {

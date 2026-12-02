@@ -1,128 +1,95 @@
-import {HomePowerStation} from '../../model/home-power-station';
 import {RunListener} from '../run-listener';
+import {HomePowerStation} from '../../model/home-power-station';
 import {formatError} from '../../utils/error-utils';
 import {MIN_MANUAL_CHARGE_WH, resolveAdditionalChargeWh} from '../../utils/additional-charge';
-
-function startCharge(amount: number,
-                      hps: HomePowerStation,
-                      resolve: ((value: unknown | PromiseLike<unknown>) => void),
-                      reject: ((reason?: unknown) => void)) {
-    if (amount < MIN_MANUAL_CHARGE_WH) {
-        reject(hps.translate('messages.manual-charge-input-wrong-wh-to-low', {MIN: MIN_MANUAL_CHARGE_WH}))
-    }
-    else {
-        hps.getApi()
-            .startManualCharge(amount, true, hps)
-            .then(started => {
-                hps.log('StartManualBatteryChargingActionCard (' + amount + 'Wh): Answer received ' + started)
-                if (started) {
-                    resolve(undefined)
-                }
-                else {
-                    const msg = 'Manuelle Speicherladung abgelehnt durch E3DC (AI360-Modus oder Entladesperre aktiv?)';
-                    hps.recordAnalysisEvent('warn', msg);
-                    hps.postTimelineNotification(msg);
-                    reject(hps.translate('messages.manual-charge-rejected-by-hps'))
-                }
-            })
-            .catch(reason => {
-                hps.log('StartManualBatteryChargingActionCard: ' + amount + ' failed')
-                hps.error(formatError(reason))
-                reject(reason)
-            })
-    }
-}
+import {targetPercentForAdditionalWh} from '../../utils/reserve-top-up';
 
 export class StartManualBatteryChargeActionPercentageCard implements RunListener {
 
-
-    run(args: Record<string, unknown>, state: Record<string, unknown>): Promise<unknown> {
-        return new Promise<unknown>(async (resolve, reject) => {
-            const hps: HomePowerStation = args.device as HomePowerStation;
-            const amount: number = (args.amount as number) ?? 0
-            hps.log('StartManualBatteryChargingActionCard: triggered -> ' + amount + '%')
-            const currentState = hps.getManualChargeState()
-            if (!currentState?.active) {
-                hps.getBatteryCapacity()
-                    .then(capacity => {
-                        const wh = capacity * (amount / 100.0)
-                        const soc = hps.getCurrentSOC()
-                        if (soc === null || !Number.isFinite(soc)) {
-                            reject(hps.translate('messages.manual-charge-capacity-unknown'))
-                            return
-                        }
-                        const alreadyLoadedWh = capacity * soc
-                        const whToLoad = wh - alreadyLoadedWh
-                        if (whToLoad > 0) {
-                            startCharge(whToLoad, hps, resolve, reject)
-                        }
-                        else {
-                            hps.log('Desired battery charge level already reached. Manual storage charging skipped')
-                            resolve(undefined)
-                        }
-                    })
-                    .catch(reason => {
-                        hps.log('Unable to start manual charge. Error reading battery capacity')
-                        hps.error(formatError(reason))
-                        reject(reason)
-                    })
-            }
-            else {
-                hps.log('Manual charge is already running')
-                reject(hps.translate('messages.manual-charge-already-running'))
-            }
+    run(args: Record<string, unknown>, _state: Record<string, unknown>): Promise<unknown> {
+        const hps: HomePowerStation = args.device as HomePowerStation;
+        const amount: number = (args.amount as number) ?? 0
+        hps.log('StartManualBatteryChargingActionCard: triggered -> ' + amount + '%')
+        return hps.beginReserveTopUp(amount).then(result => {
+            hps.log('Reserve top-up (target %): ' + result)
         })
     }
-
 }
 
 export class StartManualBatteryChargeWhActionCard implements RunListener {
 
-
-    run(args: Record<string, unknown>, state: Record<string, unknown>): Promise<unknown> {
-        return new Promise<unknown>(async (resolve, reject) => {
+    run(args: Record<string, unknown>, _state: Record<string, unknown>): Promise<unknown> {
+        return new Promise<unknown>((resolve, reject) => {
             const hps: HomePowerStation = args.device as HomePowerStation;
             const amount: number = (args.amount as number) ?? 0
             const unit: string = (args.unit as string) ?? 'wh'
             hps.log('StartManualBatteryChargingActionCardWh: triggered -> ' + amount + ' ' + unit)
-            const currentState = hps.getManualChargeState()
-            if (currentState?.active) {
-                hps.log('Manual charge is already running')
-                reject(hps.translate('messages.manual-charge-already-running'))
+
+            const soc = hps.getCurrentSOC()
+            if (soc === null) {
+                reject(hps.translate('messages.reserve-topup-soc-unknown'))
                 return
             }
 
-            const begin = (capacityWh: number) => {
-                const resolved = resolveAdditionalChargeWh(amount, unit, capacityWh)
-                if ('error' in resolved) {
-                    if (resolved.error === 'invalid-percentage') {
-                        reject(hps.translate('messages.invalid-percentage'))
-                        return
-                    }
-                    if (resolved.error === 'no-capacity') {
-                        reject(hps.translate('messages.manual-charge-capacity-unknown'))
-                        return
-                    }
-                    reject(hps.translate('messages.manual-charge-input-wrong-wh-to-low', {MIN: MIN_MANUAL_CHARGE_WH}))
-                    return
-                }
-                hps.log('StartManualBatteryChargingActionCardWh: charging ' + resolved.wh + ' Wh')
-                startCharge(resolved.wh, hps, resolve, reject)
-            }
-
-            if (unit === 'percentage') {
-                hps.getBatteryCapacity()
-                    .then(capacity => begin(capacity))
+            const start = (targetPercent: number) => {
+                hps.beginReserveTopUp(targetPercent)
+                    .then(result => {
+                        hps.log('Reserve top-up (additional): ' + result + ' target ' + targetPercent + '%')
+                        resolve(undefined)
+                    })
                     .catch(reason => {
-                        hps.log('Unable to start manual charge. Error reading battery capacity')
                         hps.error(formatError(reason))
                         reject(reason)
                     })
             }
-            else {
-                begin(0)
+
+            if (unit === 'percentage') {
+                if (!Number.isFinite(amount) || amount < 0 || amount > 100) {
+                    reject(hps.translate('messages.invalid-percentage'))
+                    return
+                }
+                hps.getBatteryCapacity()
+                    .then(capacity => {
+                        const resolved = resolveAdditionalChargeWh(amount, unit, capacity)
+                        if ('error' in resolved) {
+                            if (resolved.error === 'no-capacity') {
+                                reject(hps.translate('messages.manual-charge-capacity-unknown'))
+                                return
+                            }
+                            if (resolved.error === 'too-low') {
+                                reject(hps.translate('messages.manual-charge-input-wrong-wh-to-low', {MIN: MIN_MANUAL_CHARGE_WH}))
+                                return
+                            }
+                            reject(hps.translate('messages.invalid-percentage'))
+                            return
+                        }
+                        start(Math.min(100, Math.max(1, Math.ceil(soc * 100 + amount))))
+                    })
+                    .catch(reason => {
+                        hps.error(formatError(reason))
+                        reject(reason)
+                    })
+                return
             }
+
+            const resolved = resolveAdditionalChargeWh(amount, unit, 0)
+            if ('error' in resolved) {
+                reject(hps.translate('messages.manual-charge-input-wrong-wh-to-low', {MIN: MIN_MANUAL_CHARGE_WH}))
+                return
+            }
+            hps.getBatteryCapacity()
+                .then(capacity => {
+                    if (!Number.isFinite(capacity) || capacity <= 0) {
+                        reject(hps.translate('messages.manual-charge-capacity-unknown'))
+                        return
+                    }
+                    start(targetPercentForAdditionalWh(soc, capacity, resolved.wh))
+                })
+                .catch(reason => {
+                    hps.log('Unable to start reserve top-up. Error reading battery capacity')
+                    hps.error(formatError(reason))
+                    reject(reason)
+                })
         })
     }
 }
-

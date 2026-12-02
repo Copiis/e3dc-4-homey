@@ -63,6 +63,9 @@ export interface HomePowerStation extends InternalDevice{
     getManualChargeState(): ManualChargeState | null
     getCurrentSOC(): number | null
     getEmergencyPowerState(): EmergencyPowerState | null
+    beginReserveTopUp(targetPercent: number, owner?: string): Promise<'started' | 'already'>
+    stopReserveTopUp(owner?: string): Promise<boolean>
+    hasReserveTopUp(): boolean
     buildDiagnosticReport(): Promise<string>
     setPowerModeState(state: PowerModeState | null): void
     hasActivePlan(): boolean

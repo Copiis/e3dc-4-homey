@@ -231,7 +231,7 @@ describe('untilSoc plans must stay until SOC is actually reached', () => {
     assert.strictEqual(validator.computeEndTsForSchedule(s, s.startTs!), null);
   });
 
-  it('still triggers untilSoc plan after end time when SOC is below target', () => {
+  it('still triggers untilSoc plan after end time when SOC is below target', async () => {
     const now = Date.now();
     const plan = {
       id: 'soc-resume',
@@ -244,9 +244,14 @@ describe('untilSoc plans must stay until SOC is actually reached', () => {
       powerW: 3000,
     };
     const calls: number[] = [];
+    const reserveCalls: number[] = [];
     const mockDevice = createMockDevice({
       getSetting: () => JSON.stringify([plan]),
       getCurrentSOC: () => 0.70,
+      beginReserveTopUp: (target: number) => {
+        reserveCalls.push(target);
+        return Promise.resolve('started');
+      },
     });
     const mockApi = () => ({
       setPowerMode: (mode: number) => {
@@ -257,7 +262,9 @@ describe('untilSoc plans must stay until SOC is actually reached', () => {
     const manager = new EmsScheduleManager(mockDevice, mockApi, mockDevice);
     manager.loadEmsSchedules();
     manager.checkEmsSchedules();
-    assert.ok(calls.includes(4), 'must keep Netzladen active until 95% even after the end clock');
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.deepStrictEqual(reserveCalls, [95]);
+    assert.ok(!calls.includes(4), 'Netzladen must not send the EMS grid-charge mode');
   });
 
   it('does not prune untilSoc-only plan (no end at all)', () => {

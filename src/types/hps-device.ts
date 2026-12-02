@@ -70,4 +70,7 @@ export interface IHpsDevice extends SimpleClass, Homey.Device {
   isDetailedDiagnosticsEnabled(): boolean;
   getData(): { id: string };
   getCurrentSOC(): number | null;
+  /** Netzladen raises the Notstromreserve instead of the EMS grid-charge mode. */
+  beginReserveTopUp?(targetPercent: number, owner?: string): Promise<'started' | 'already'>;
+  stopReserveTopUp?(owner?: string): Promise<boolean>;
 }

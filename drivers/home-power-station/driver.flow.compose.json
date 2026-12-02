@@ -364,8 +364,8 @@
         "en": "Charge [[amount]] [[unit]] additionally into the battery"
       },
       "hint": {
-        "de": "Es wird ein manueller Ladevorgang gestartet. Die Menge wird zusätzlich zum jetzigen Ladestand geladen (bis max. 100 %). Wh: Energiemenge, mindestens 200 Wh. %: Anteil der nutzbaren Batteriekapazität. Achtung: Bei den meisten Hauskraftwerken kann eine manuelle Speicherladung nur einmal am Tag ausgelöst werden",
-        "en": "A manual charging process is started. The amount is charged in addition to the current charge level (up to max. 100%). Wh: energy amount, at least 200 Wh. %: share of the usable battery capacity. Attention: With most home power stations, manual storage charging can only be triggered once a day"
+        "de": "Die Notstromreserve wird so weit angehoben, dass die zusätzliche Menge in den Hausakku lädt. Sobald der Stand erreicht ist, steht die Reserve wieder auf dem vorherigen Wert. Wh: zusätzlich, mindestens 200 Wh. %: zusätzlich so viel Prozent der nutzbaren Kapazität.",
+        "en": "The emergency reserve is raised so the extra amount charges into the house battery. When that level is reached, the reserve returns to its previous value. Wh: additional, at least 200 Wh. %: that many percent of the usable capacity, on top."
       },
       "args": [
         {
@@ -417,8 +417,8 @@
         "en": "Charge the battery to approximately [[amount]]%"
       },
       "hint": {
-        "de": "Es wird ein manueller Ladevorgang gestartet. Die Batterie wird ca. auf den angegebenen Prozentwert geladen. Achtung: Bei den meisten Hauskraftwerken kann eine manuelle Speicherladung nur einmal am Tag ausgelöst werden",
-        "en": "A manual charging process is started. The battery is charged to approximately the specified percentage value. Attention: With most home power stations, manual storage charging can only be triggered once a day"
+        "de": "Die Notstromreserve wird auf diesen Stand gesetzt. Das Hauskraftwerk lädt aus dem Netz bis dorthin. Danach steht die Reserve wieder auf dem vorherigen Wert.",
+        "en": "The emergency reserve is set to this level. The home power station charges from the grid until the battery is there. The reserve then returns to its previous value."
       },
       "args": [
         {
@@ -442,8 +442,8 @@
         "en": "Stops a manual charging process"
       },
       "hint": {
-        "de": "Wenn ein manueller Ladevorgang läuft, wird er beim Ausführen dieser Karte gestoppt",
-        "en": "If a manual charging process is running, it is stopped when this card is executed"
+        "de": "Setzt die Notstromreserve auf den vorherigen Wert zurück und stoppt damit das Laden. Läuft noch eine alte manuelle Speicherladung, wird die ebenfalls gestoppt.",
+        "en": "Restores the previous emergency reserve and stops the charge. A native manual charge that is still running is stopped as well."
       }
     },
     {
@@ -574,8 +574,8 @@
         "en": "Charge battery from grid with [[power]] W for [[duration]] minutes"
       },
       "hint": {
-        "de": "Lädt die Batterie aus dem Stromnetz mit der angegebenen Leistung für die angegebene Dauer. Danach kehrt das System automatisch in den Automatikmodus zurück.",
-        "en": "Charges the battery from the power grid at the specified power for the specified duration. Afterwards the system automatically returns to automatic mode."
+        "de": "Hebt die Notstromreserve für die Dauer auf 100 %. Das Hauskraftwerk lädt aus dem Netz. Die Leistung in Watt gilt dabei nicht. Danach steht die Reserve wieder auf dem vorherigen Wert.",
+        "en": "Raises the emergency reserve to 100% for the duration. The home power station charges from the grid. The watt value is not used. The reserve then returns to its previous value."
       },
       "args": [
         {

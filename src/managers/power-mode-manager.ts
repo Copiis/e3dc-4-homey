@@ -2,14 +2,17 @@ import { PowerModeState } from '../model/home-power-station';
 import { RscpApi } from '../rscp-api';
 import { formatError } from '../utils/error-utils';
 import { IHpsDevice } from '../types/hps-device';
+import { FLOW_GRID_CHARGE_OWNER } from '../utils/reserve-top-up';
 
 
 const POWER_MODE_AUTO = 0;
+const POWER_MODE_GRID_CHARGE = 4;
 
 /**
  * Keep-alive interval for active EMS power modes.
- * Must be short (~10s) so that E3DC keeps overrides like GRID_CHARGE (Akkunetzladen)
- * active. The Ladeplaner and manual power mode flows rely on repeated setPowerMode calls.
+ * Must be short (~10s) so that E3DC keeps IDLE, CHARGE and DISCHARGE active.
+ * GRID_CHARGE uses the Notstromreserve and is not sent again. The timer still
+ * watches the duration and the SOC target.
  * The main live data poll (SYNC_INTERVAL) is intentionally longer (30s) to reduce read load.
  */
 const POWER_MODE_REFRESH_MS = 10 * 1000;
@@ -112,6 +115,10 @@ export class PowerModeManager {
       this.revertPowerMode(state.scheduleId);
       return;
     }
+    if (state.mode === POWER_MODE_GRID_CHARGE) {
+      this.schedulePowerModeRefresh();
+      return;
+    }
     this.logger.log(`[Ladeplan] refreshPowerMode: sending mode=${state.mode} power=${state.powerW} (scheduleId=${state.scheduleId || 'none'})`);
 
     const planScheduleId = state.scheduleId;
@@ -166,6 +173,7 @@ export class PowerModeManager {
   }
 
   private finishUntilSoc(state: PowerModeState): void {
+    this.releaseGridReserve(state);
     this.clearLoop();
     this.powerModeState = null;
     this.onStateCleared?.();
@@ -186,6 +194,7 @@ export class PowerModeManager {
    * Schedule removal (if any) is the caller's responsibility (usually EmsScheduleStore).
    */
   revertPowerMode(scheduleId?: string) {
+    this.releaseGridReserve(this.powerModeState);
     this.logger.log(`[Ladeplan] Power mode EXPIRED, reverting to AUTO (scheduleId=${scheduleId || 'none'})`);
     this.device.recordAnalysisEvent('info', `[Ladeplan] Power mode expired for ${scheduleId || 'unknown'}`);
     if (scheduleId) {
@@ -196,6 +205,21 @@ export class PowerModeManager {
     this.onStateCleared?.();
     this.apiFactory().setPowerMode(POWER_MODE_AUTO, 0, true, this.device)
       .catch((e: unknown) => this.logger.error('[Ladeplan] auto revert failed: ' + formatError(e)));
+  }
+
+  /** Puts back only the reserve this grid-charge owns. */
+  private releaseGridReserve(state: PowerModeState | null): void {
+    if (!state || state.mode !== POWER_MODE_GRID_CHARGE) {
+      return;
+    }
+    const stop = this.device.stopReserveTopUp;
+    if (!stop) {
+      return;
+    }
+    const owner = state.scheduleId || FLOW_GRID_CHARGE_OWNER;
+    stop.call(this.device, owner).catch((e: unknown) => {
+      this.logger.error('[Ladeplan] Notstromreserve zurücksetzen fehlgeschlagen: ' + formatError(e));
+    });
   }
 
   stop() {

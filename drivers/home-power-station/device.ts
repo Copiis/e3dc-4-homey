@@ -27,6 +27,7 @@ import { GridMeterConfig } from '../../src/model/grid-meter.config';
 import { GridMeter } from '../../src/model/grid-meter';
 
 import { formatError, formatErrorMessage } from '../../src/utils/error-utils';
+import { ReserveTopUpManager } from '../../src/managers/reserve-top-up-manager';
 import { isBenignNetworkError } from '../../src/net-socket-safety';
 import { formatSohPercent, resolveUsableCapacityWh } from '../../src/utils/battery-capacity';
 import { BatteryData } from '../../src/model/battery-data';
@@ -119,6 +120,7 @@ class HomePowerStationDevice extends Homey.Device implements HomePowerStation{
   currentChargingConfig: import('easy-rscp').ChargingConfiguration | null = null;
   currentManualChargeState: import('easy-rscp').ManualChargeState | null = null;
   currentEmergencyPowerState: import('easy-rscp').EmergencyPowerState | null = null;
+  private reserveTopUpManager?: ReserveTopUpManager;
 
   /**
    * Initialisiert den HKW-Treiber.
@@ -176,6 +178,7 @@ class HomePowerStationDevice extends Homey.Device implements HomePowerStation{
     }
     await reorderCapabilitiesIfNeeded(this, HKW_CAPABILITY_ORDER).catch(() => {});
 
+    this.reserveTopUpManager = new ReserveTopUpManager(this);
     this.capabilityManager = new CapabilityManager(this, new EnergyMeterIntegrator(this));
     this.powerModeManager = new PowerModeManager(this, () => this.getApi(), this);
     this.emsScheduleManager = new EmsScheduleManager(this, () => this.getApi(), this, this.powerModeManager);
@@ -208,6 +211,21 @@ class HomePowerStationDevice extends Homey.Device implements HomePowerStation{
   }
   getEmergencyPowerState(): EmergencyPowerState | null {
     return this.capabilityManager?.currentEmergencyPowerState ?? null;
+  }
+  beginReserveTopUp(targetPercent: number, owner?: string): Promise<'started' | 'already'> {
+    if (!this.reserveTopUpManager) {
+      return Promise.reject(new Error(this.translate('messages.reserve-topup-unknown')))
+    }
+    return this.reserveTopUpManager.begin(targetPercent, owner)
+  }
+  stopReserveTopUp(owner?: string): Promise<boolean> {
+    if (!this.reserveTopUpManager) {
+      return Promise.resolve(false)
+    }
+    return this.reserveTopUpManager.stop(owner)
+  }
+  hasReserveTopUp(): boolean {
+    return this.reserveTopUpManager?.hasJob() ?? false
   }
   setPowerModeState(state: PowerModeState | null): void {
     this.powerModeManager?.setPowerModeState(state);
@@ -438,6 +456,9 @@ class HomePowerStationDevice extends Homey.Device implements HomePowerStation{
       // become visible after reconnect (repeater boot, Notstrom-Pfad).
       const recoveredFromUnavailable = !this.getAvailable();
       this.capabilityManager?.handleEmergencyPowerStateChanges(result, { recoveredFromUnavailable })
+      this.reserveTopUpManager?.tick().catch((e: unknown) => {
+        this.error('reserve top-up: ' + formatError(e))
+      })
       this.wallboxManager?.handleWallboxData(result)
       this.updateHkwLadeplanStatus()
 

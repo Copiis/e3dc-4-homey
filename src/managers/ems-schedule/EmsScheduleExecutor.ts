@@ -64,6 +64,10 @@ export class EmsScheduleExecutor {
    */
   async executeSetPowerMode(mode: number, powerW: number, scheduleId?: string): Promise<void> {
     this.clearRejectedRetryTimer();
+    if (mode === this.validator.POWER_MODE_GRID_CHARGE && this.device.beginReserveTopUp) {
+      await this.startGridReserve(scheduleId);
+      return;
+    }
     try {
       const result = await this.apiFactory().setPowerMode(mode, powerW, true, this.device);
       this.logger.log(`[Ladeplan] setPowerMode result for ${scheduleId || 'manual'}: ${result}`);
@@ -89,6 +93,44 @@ export class EmsScheduleExecutor {
       }
     } catch (e) {
       this.logger.error('[Ladeplan] setPowerMode failed: ' + formatError(e));
+    }
+  }
+
+  /** Netzladen: Notstromreserve auf den Zielstand, nicht der EMS-Modus. */
+  private async startGridReserve(scheduleId?: string): Promise<void> {
+    const begin = this.device.beginReserveTopUp;
+    if (!begin) {
+      return;
+    }
+    const state = this.getPowerModeState();
+    const untilSoc = state?.untilSoc;
+    const target = typeof untilSoc === 'number' && untilSoc >= 1 && untilSoc <= 100 ? untilSoc : 100;
+    try {
+      await begin.call(this.device, target, scheduleId);
+      this.logger.log(`[Ladeplan] Netzladen über Notstromreserve bis ${target}% (scheduleId=${scheduleId || 'none'})`);
+    } catch (e) {
+      this.logger.error('[Ladeplan] Netzladen über Notstromreserve fehlgeschlagen: ' + formatError(e));
+      this.device.recordAnalysisEvent('warn', 'Netzladen über Notstromreserve fehlgeschlagen: ' + formatError(e));
+      const current = this.getPowerModeState();
+      if (!scheduleId || current?.scheduleId === scheduleId) {
+        this.setPowerModeState(null);
+      }
+    }
+  }
+
+  /** Nur die Reserve zurück, die dieser Plan angehoben hat. */
+  private async releaseGridReserve(state: PowerModeState | null): Promise<void> {
+    if (!state || state.mode !== this.validator.POWER_MODE_GRID_CHARGE || !state.scheduleId) {
+      return;
+    }
+    const stop = this.device.stopReserveTopUp;
+    if (!stop) {
+      return;
+    }
+    try {
+      await stop.call(this.device, state.scheduleId);
+    } catch (e) {
+      this.logger.error('[Ladeplan] Notstromreserve zurücksetzen fehlgeschlagen: ' + formatError(e));
     }
   }
 
@@ -122,6 +164,7 @@ export class EmsScheduleExecutor {
    * Revert zu AUTO + optional Schedule entfernen.
    */
   async revertPowerMode(scheduleId?: string, removeFromStore?: (id: string) => void): Promise<void> {
+    await this.releaseGridReserve(this.getPowerModeState());
     this.logger.log(`[Ladeplan] Power mode EXPIRED, reverting to AUTO (scheduleId=${scheduleId || 'none'})`);
     this.device.recordAnalysisEvent('info', `[Ladeplan] Power mode expired for ${scheduleId || 'unknown'}`);
 
@@ -157,6 +200,7 @@ export class EmsScheduleExecutor {
           removeCompleted(state.scheduleId);
         }
         this.clearRejectedRetryTimer();
+        await this.releaseGridReserve(state);
         this.setPowerModeState(null);
         try {
           await this.apiFactory().setPowerMode(this.validator.POWER_MODE_AUTO, 0, true, this.device);
@@ -171,6 +215,10 @@ export class EmsScheduleExecutor {
       }
     } else if (state.expiresAt && Date.now() >= state.expiresAt) {
       await this.revertPowerMode(state.scheduleId, removeCompleted);
+      return;
+    }
+
+    if (state.mode === this.validator.POWER_MODE_GRID_CHARGE) {
       return;
     }
 
@@ -191,6 +239,7 @@ export class EmsScheduleExecutor {
    * Direkter Revert ohne Schedule-Entfernung (für manuelle Fälle).
    */
   async forceRevertToAuto(): Promise<void> {
+    await this.releaseGridReserve(this.getPowerModeState());
     this.setPowerModeState(null);
     try {
       await this.apiFactory().setPowerMode(this.validator.POWER_MODE_AUTO, 0, true, this.device);
