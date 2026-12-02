@@ -617,5 +617,9 @@
   "1.8.90": {
     "en": "The home power station planner shows five power values on each row.",
     "de": "Der HKW-Ladeplaner zeigt bei der Leistung fünf Werte in jeder Reihe."
+  },
+  "1.8.91": {
+    "en": "Charging the house battery now raises the emergency reserve to the target and restores the previous watt-hours when that level is reached. This covers the existing manual-charge cards, grid charging in the home power station planner, and the flow card that charges the battery from the grid. The once-a-day manual charge is no longer used there, and the watt value on those paths is ignored.",
+    "de": "Der Hausakku lädt, indem die Notstromreserve auf den Zielstand angehoben wird. Ist der Stand erreicht, steht sie wieder auf den vorherigen Wattstunden. Das gilt für die bisherigen Karten der manuellen Speicherladung, für Netzladen im HKW-Ladeplaner und für die Flow-Karte, die die Batterie aus dem Netz lädt. Der native Ladebefehl, der nur einmal am Tag geht, wird dafür nicht mehr benutzt. Die Watt-Angabe auf diesen Wegen gilt nicht."
   }
 }
