@@ -2,6 +2,7 @@ import {Socket} from 'net';
 import {E3dcConnectionData, SocketFactory} from 'easy-rscp';
 import {normalizeError} from './utils/error-utils';
 import {installNetSocketSafety} from './net-socket-safety';
+import {armRscpFrameAssembly} from './rscp-frame-assembler';
 
 // Patch vor jeder Socket-Nutzung (auch falls app.ts-Import-Reihenfolge abweicht)
 installNetSocketSafety();
@@ -16,6 +17,7 @@ installNetSocketSafety();
  * Diese Factory:
  * - installiert globalen connect-Patch ({@link installNetSocketSafety})
  * - hält ab Socket-Erstellung dauerhaft Error-Listener (nie alle entfernen)
+ * - setzt TCP-Stücke zu einem RSCP-Frame zusammen, bevor easy-rscp entschlüsselt
  * - cleared Timeouts bei Settlement
  * - normalisiert Fehler für Promise-Ablehnung
  *
@@ -31,6 +33,8 @@ export class SafeSocketFactory implements SocketFactory {
     createSocket(connectionData: E3dcConnectionData): Promise<Socket> {
         return new Promise((resolve, reject) => {
             const newSocket = new Socket();
+            // Before connect: a short TCP chunk must not reach easy-rscp's decrypt.
+            armRscpFrameAssembly(newSocket, connectionData.rscpPassword);
             let settled = false;
             const connectionTimeout = connectionData.connectionTimeoutMillis ?? 5000;
 
