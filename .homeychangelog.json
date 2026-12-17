@@ -625,5 +625,9 @@
   "1.8.92": {
     "en": "The app no longer crashes when a reply from the power plant arrives in several small network packets.",
     "de": "Die App stürzt nicht mehr ab, wenn eine Antwort des Hauskraftwerks in mehreren kleinen Netzwerkpaketen ankommt."
+  },
+  "1.8.93": {
+    "en": "The App Store widget previews now show the energy flow, the wallbox controls, and both charge planners as large simplified drawings.",
+    "de": "Die Widget-Vorschauen im App-Store zeigen den Energiefluss, die Wallbox-Steuerung und beide Ladeplaner jetzt groß und näher an den echten Widgets."
   }
 }
